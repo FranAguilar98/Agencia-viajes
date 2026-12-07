@@ -14,9 +14,6 @@ https://github.com/FranAguilar98/Agencia-viajes.git
 - **Contáctanos** (`/contacto`): datos de contacto de la agencia y un formulario que no se envía si no cumple el mínimo de caracteres y muestra un aviso. No acepta símbolos en el nombre ni en el mensaje.
 - **Página de error**: cualquier ruta que no existe muestra "Página no encontrada".
 
-> Las fotos de los destinos y de la portada están en `public/img/`. Si una foto no existe, la tarjeta muestra solo el degradé de color del destino.
->
-> Los datos viven en memoria: al recargar la página el viaje vuelve a quedar vacío y los cupos a su valor inicial.
 
 ## Tecnologías
 
@@ -26,17 +23,21 @@ https://github.com/FranAguilar98/Agencia-viajes.git
 - Context API + `useReducer`
 - Tailwind CSS 4 (`@tailwindcss/vite`, prefijo `tw`)
 - MSW 3.0.5 (API REST y GraphQL mock) y `graphql`
-- Vitest y Testing Library
+- Vitest y React Testing Library (pruebas unitarias y de integración)
+- Cypress (pruebas de extremo a extremo)
 - gh-pages
 
-Requiere **Node.js 22.12 o superior** (lo exige MSW 3).
 
 ## Estructura
 
 ```
+cypress/
+├── e2e/              agencia.cy.js (pruebas de extremo a extremo)
+├── fixtures/         datos de apoyo para las pruebas
+└── support/          comandos y configuración de Cypress
 public/               imágenes (img/) y mockServiceWorker.js (generado por MSW)
 src/
-├── components/       Componentes reutilizables: Navegacion, Pie, Aviso, Boton,
+├── components/       Componentes reutilizables: Navegacion, Footer, Aviso, Boton,
 │                     CampoFormulario, Cargando, TarjetaDestino, TarjetaVuelo,
 │                     TarjetaHotel, ItemViaje
 ├── context/          ViajeContext (contexto), ViajeProvider (estado y acciones),
@@ -44,14 +45,18 @@ src/
 ├── hooks/            useViaje (consume el contexto), useFormulario (lógica de formularios)
 ├── mocks/            handlers (datos y respuestas REST y GraphQL), browser (activa MSW)
 ├── pages/            Inicio, Destinos, DetalleDestino, MiViaje, Contacto, NoEncontrado
+├── test/             setup.js (configuración de Vitest) y server.js (servidor MSW para pruebas)
 ├── util/             api (peticiones), config (constantes y datos de contacto),
 │                     formato (precios y fechas), validaciones (formulario)
 ├── App.jsx           Rutas del sitio
 ├── index.css         Estilos generales
 ├── tailwind.css      Tailwind, prefijo y colores del tema
 └── main.jsx          Activa MSW y monta Router + ViajeProvider
-test/                 Pruebas (Vitest): setup, handlers, viajeReducer, Contacto
+cypress.config.js     Configuración de Cypress
+vite.config.js        Configuración de Vite y de Vitest
 ```
+
+Los archivos `*.test.jsx` y `*.test.js` están junto al archivo que prueban.
 
 ## Rutas
 
@@ -66,7 +71,7 @@ test/                 Pruebas (Vitest): setup, handlers, viajeReducer, Contacto
 
 ## APIs mock
 
-Los archivos de `src/mocks/` usan MSW para interceptar las peticiones `fetch`. `handlers.js` contiene los datos y las respuestas; `browser.js` activa MSW en el navegador. En las pruebas, `test/setup.js` reutiliza los mismos handlers con `setupServer`.
+Los archivos de `src/mocks/` usan MSW para interceptar las peticiones `fetch`. `handlers.js` contiene los datos y las respuestas; `browser.js` activa MSW en el navegador. En las pruebas, `src/test/server.js` reutiliza los mismos handlers con `setupServer`, y `src/test/setup.js` lo enciende y lo apaga.
 
 **API REST**
 
@@ -124,15 +129,18 @@ Diseño responsivo (celular, tablet y escritorio) con Tailwind. Paleta basada en
 - **MSW también en producción**: como no hay un servidor real, `main.jsx` activa MSW al iniciar y la ruta del worker usa `import.meta.env.BASE_URL`, para que funcione bajo la subruta de GitHub Pages.
 - **Prefijo `tw`**: todas las clases de Tailwind llevan el prefijo `tw:` (por ejemplo `tw:flex` o `tw:md:grid-cols-2`), configurado en `tailwind.css`.
 - **MSW 3.0.5**: `http` se importa desde `msw` y `graphql` desde `msw/graphql`. El worker de `public/` debe tener la misma versión que el paquete (`npx msw init public/ --save`).
-- **Pruebas de handlers en entorno `node`**: el archivo `handlers.test.js` usa `// @vitest-environment node`, porque en Node 24 o superior el `fetch` rechaza el `AbortSignal` de jsdom.
+- **Mismos handlers en el navegador y en las pruebas**: `src/mocks/handlers.js` lo usan `setupWorker` (navegador) y `setupServer` (Vitest), así las pruebas ven las mismas respuestas que la aplicación. Con `onUnhandledRequest: 'error'`, una petición sin mock hace fallar la prueba.
+- **Atributos `data-cy`**: los elementos que usa Cypress llevan un atributo `data-cy` (por ejemplo `data-cy="destino-card"`), para que las pruebas no dependan de las clases CSS.
 - **Datos de contacto en `config.js`**: teléfono, dirección y correo están en un solo lugar.
 
 ## Ejecución local
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
+
+La aplicación abre en http://localhost:5173/.
 
 Si falta `public/mockServiceWorker.js`, o su versión no coincide con la de MSW:
 
@@ -140,22 +148,66 @@ Si falta `public/mockServiceWorker.js`, o su versión no coincide con la de MSW:
 npx msw init public/ --save
 ```
 
-Otros comandos:
+Comandos disponibles:
 
 ```bash
-npm test        # pruebas (Vitest)
-npm run build   # versión de producción
-npm run preview # sirve la versión de producción
+npm run dev             # servidor de desarrollo
+npm run build           # versión de producción
+npm run preview         # sirve la versión de producción
+npm test                # pruebas unitarias y de integración (Vitest)
+npm run test:watch      # repite las pruebas al guardar
+npm run test:coverage   # pruebas y cobertura
+npm run test:e2e        # pruebas E2E en la terminal (Cypress)
+npm run test:e2e:open   # Cypress en modo visual
+npm run deploy          # publica en GitHub Pages
 ```
 
 ## Pruebas
 
-Hay 18 pruebas automáticas:
+### Unitarias y de integración (Vitest, React Testing Library y MSW)
 
-- **handlers** (6): API REST y GraphQL mock (destinos, vuelos, hoteles y destino inexistente).
-- **viajeReducer** (7): agregar, descontar cupos, límite de disponibilidad, quitar y vaciar.
-- **Contacto** (5): validaciones y aviso del formulario.
+```bash
+npm run test:coverage
+```
 
+Hay 21 pruebas automáticas, junto a los archivos que prueban:
+
+- **Tarjetas** (5): `TarjetaDestino` (enlace al detalle), `TarjetaVuelo` y `TarjetaHotel` (descuento de cupos y botón bloqueado) e `ItemViaje` (botones de cantidad y de quitar).
+- **viajeReducer** (3): agregar, límite de cupos y acciones inexistentes.
+- **Hooks** (2): `useViaje` fuera del proveedor y `useFormulario`.
+- **Validaciones** (2): rechazo de símbolos y datos correctos.
+- **Contacto** (2): errores del formulario y aviso de éxito.
+- **Destinos** (2): carga desde la API REST mock y aviso si la API falla.
+- **DetalleDestino** (2): vuelos y hoteles desde GraphQL y destino inexistente.
+- **App** (3): navegación, página no encontrada y flujo completo de compra (agregar, cambiar cantidades, quitar y vaciar).
+
+La configuración exige al menos **90 %** en sentencias, funciones y líneas. El informe visual queda en `coverage/index.html`. Resultado de referencia:
+
+| Métrica | Cobertura |
+|---|---|
+| Sentencias (Stmts) | 95,3 % |
+| Funciones (Funcs) | 98,57 % |
+| Líneas (Lines) | 94,97 % |
+
+`src/mocks/browser.js` no se mide en estas pruebas porque necesita el Service Worker del navegador; se ejecuta en las pruebas E2E.
+
+### Extremo a extremo (Cypress)
+
+Con la aplicación corriendo en una terminal (`npm run dev`), en otra:
+
+```bash
+npm run test:e2e
+```
+
+Las 5 pruebas de `cypress/e2e/agencia.cy.js` simulan lo que haría una persona:
+
+1. Ver los cuatro destinos del catálogo.
+2. Abrir un destino y ver sus vuelos y hoteles.
+3. Agregar un vuelo y un hotel, revisar el total y vaciar el viaje.
+4. Cambiar la cantidad y quitar una línea del viaje.
+5. Validar el formulario de contacto y enviarlo con datos correctos.
+
+Para ver los clics en un navegador, usa `npm run test:e2e:open`.
 
 ## Publicación en GitHub Pages
 

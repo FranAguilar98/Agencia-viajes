@@ -7,7 +7,7 @@ function ItemViaje({ item, alSumar, alRestar, alQuitar }) {
     const sinCupos = item.cantidad >= item.disponibles
 
     return (
-        <li className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
+        <li data-cy="item-viaje" className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
             <div>
                 <p className="tw:text-xs tw:font-semibold tw:uppercase tw:text-fondo-claro">
                     {item.tipo} en {item.destino}
@@ -25,7 +25,7 @@ function ItemViaje({ item, alSumar, alRestar, alQuitar }) {
                     <Boton variante="peligro" aria-label="Restar una unidad" onClick={() => alRestar(item.clave)}>
                         -
                     </Boton>
-                    <span className="tw:min-w-6 tw:text-center tw:font-bold">{item.cantidad}</span>
+                    <span data-cy="item-cantidad" className="tw:min-w-6 tw:text-center tw:font-bold">{item.cantidad}</span>
                     <Boton
                         variante="secundario"
                         aria-label="Sumar una unidad"

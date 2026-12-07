@@ -24,7 +24,7 @@ function TarjetaVuelo({ vuelo, destino }) {
     }
 
     return (
-        <article className="tw:flex tw:flex-col tw:gap-2 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
+        <article data-cy="vuelo-card" className="tw:flex tw:flex-col tw:gap-2 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
             <h4 className="tw:text-lg tw:font-bold tw:text-fondo">{vuelo.aerolinea}</h4>
             <p className="tw:text-sm">{vuelo.origen} a {destino.ciudad}</p>
             <p className="tw:text-sm">Salida: {formatoFecha(vuelo.salida)}</p>

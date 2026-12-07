@@ -5,7 +5,7 @@ function TarjetaDestino({ destino }) {
     const [colorA, colorB] = destino.colores
 
     return (
-        <article className="tw:overflow-hidden tw:rounded-2xl tw:bg-white tw:shadow-md">
+        <article data-cy="destino-card" className="tw:overflow-hidden tw:rounded-2xl tw:bg-white tw:shadow-md">
             <div
                 className="tw:h-40 tw:overflow-hidden"
                 style={{ background: `linear-gradient(135deg, ${colorA}, ${colorB})` }}
@@ -27,6 +27,7 @@ function TarjetaDestino({ destino }) {
 
                 <Link
                     to={`/destinos/${destino.id}`}
+                    data-cy="ver-opciones"
                     className="tw:mt-2 tw:self-start tw:rounded-full tw:bg-fondo tw:px-5 tw:py-2 tw:text-sm tw:font-semibold tw:text-lima tw:hover:bg-fondo-claro"
                 >
                     Ver vuelos y hoteles

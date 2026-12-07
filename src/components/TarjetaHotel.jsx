@@ -27,7 +27,7 @@ function TarjetaHotel({ hotel, destino }) {
     }
 
     return (
-        <article className="tw:flex tw:flex-col tw:gap-2 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
+        <article data-cy="hotel-card" className="tw:flex tw:flex-col tw:gap-2 tw:rounded-xl tw:bg-white tw:p-4 tw:shadow">
             <h4 className="tw:text-lg tw:font-bold tw:text-fondo">{hotel.nombre}</h4>
             <p className="tw:text-sm">Categoría: {hotel.estrellas} estrellas</p>
             <p className="tw:text-sm">

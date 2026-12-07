@@ -9,6 +9,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
@@ -21,15 +25,18 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.0",
     "@vitejs/plugin-react": "^4.3.0",
+    "@vitest/coverage-v8": "~4.1.0",
+    "cypress": "^16.5.0",
     "gh-pages": "^6.3.0",
-    "jsdom": "^26.0.0",
+    "jsdom": "^27.4.0",
     "tailwindcss": "^4.0.0",
     "vite": "^6.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "~4.1.0"
   },
   "msw": {
     "workerDirectory": [

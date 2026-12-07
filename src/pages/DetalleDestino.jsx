@@ -61,7 +61,7 @@ function Detalle({ id }) {
                 <div className="tw:mt-4"><Aviso tipo="info">Destino no encontrado.</Aviso></div>
             ) : (
                 <>
-                    <h1 className="tw:mt-4 tw:text-3xl tw:font-bold tw:text-fondo">
+                    <h1 data-cy="detalle-nombre" className="tw:mt-4 tw:text-3xl tw:font-bold tw:text-fondo">
                         {destino.ciudad}, {destino.pais}
                     </h1>
                     <p className="tw:mt-2">{destino.resumen}</p>

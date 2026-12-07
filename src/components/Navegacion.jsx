@@ -19,9 +19,9 @@ function Navegacion() {
 
                 <div className="tw:flex tw:flex-wrap tw:gap-1">
                     <NavLink to="/" end className={claseEnlace}>Inicio</NavLink>
-                    <NavLink to="/destinos" className={claseEnlace}>Destinos</NavLink>
-                    <NavLink to="/mi-viaje" className={claseEnlace}>Mi viaje ({items.length})</NavLink>
-                    <NavLink to="/contacto" className={claseEnlace}>Contáctanos</NavLink>
+                    <NavLink to="/destinos" data-cy="nav-destinos" className={claseEnlace}>Destinos</NavLink>
+                    <NavLink to="/mi-viaje" data-cy="nav-mi-viaje" className={claseEnlace}>Mi viaje ({items.length})</NavLink>
+                    <NavLink to="/contacto" data-cy="nav-contacto" className={claseEnlace}>Contáctanos</NavLink>
                 </div>
             </nav>
         </header>

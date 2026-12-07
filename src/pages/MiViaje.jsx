@@ -38,7 +38,7 @@ function MiViaje() {
                     </ul>
 
                     <div className="tw:mt-6 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:rounded-xl tw:bg-fondo tw:p-5 tw:text-white">
-                        <p className="tw:text-xl tw:font-bold">
+                        <p data-cy="total-viaje" className="tw:text-xl tw:font-bold">
                             Total: <span className="tw:text-lima">{formatoPrecio(total)}</span>
                         </p>
                         <Boton variante="principal" onClick={vaciar}>
